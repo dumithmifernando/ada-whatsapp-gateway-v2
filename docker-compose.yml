@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: whatsapp_gateway
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: gateway-change-me
+    volumes:
+      - gateway_pgdata:/var/lib/postgresql/data
+
+  gateway:
+    build: .
+    depends_on:
+      - postgres
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://gateway:gateway-change-me@postgres:5432/whatsapp_gateway
+
+volumes:
+  gateway_pgdata:
